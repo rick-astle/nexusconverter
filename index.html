@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Converter | Privacy-First Image Suite</title>
+    
+    <!-- Google Analytics Integration -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@blocknote/core/fonts/inter.css">
+    <style>
+        :root {
+            --nexus-bg: #050507;
+            --nexus-glass: rgba(255, 255, 255, 0.03);
+            --nexus-border: rgba(255, 255, 255, 0.08);
+            --nexus-accent: #3b82f6;
+        }
+
+        body {
+            background-color: var(--nexus-bg);
+            color: #e5e7eb;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-image: radial-gradient(circle at 50% -20%, #1e293b 0%, #050507 80%);
+        }
+
+        .glass-panel {
+            background: var(--nexus-glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--nexus-border);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--nexus-border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .drop-zone.dragging {
+            border-color: var(--nexus-accent);
+            background: rgba(59, 130, 246, 0.08);
+            transform: scale(1.02);
+        }
+
+        .btn-nexus {
+            background: var(--nexus-accent);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-nexus:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px rgba(59, 130, 246, 0.5);
+        }
+
+        .btn-nexus:active {
+            transform: translateY(0);
+        }
+
+        .btn-nexus:disabled {
+            background: #1f2937;
+            box-shadow: none;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .switch-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--nexus-border);
+            border-radius: 999px;
+            padding: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type=range] {
+            accent-color: var(--nexus-accent);
+            background: rgba(255,255,255,0.1);
+            height: 4px;
+            border-radius: 2px;
+            appearance: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+        }
+
+        .feature-tag {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="w-full max-w-xl p-6">
+        <div class="glass-panel p-8 md:p-12 text-center">
+            <div class="flex justify-center mb-4">
+                <span class="feature-tag">100% Client-Side</span>
+            </div>
+            
+            <h1 class="text-3xl font-bold mb-3 tracking-tight text-white">Nexus Converter</h1>
+            <p class="text-gray-400 text-sm mb-8 leading-relaxed max-w-sm mx-auto">
+                A professional, privacy-focused image suite. Everything happens <span class="text-blue-400 font-medium">right in your browser</span>—your data never touches a server.
+            </p>
+            
+            <!-- Mode Switcher -->
+            <div class="flex justify-center mb-8">
+                <button id="modeToggle" class="switch-pill px-5 py-2 hover:bg-white/10 transition-all group">
+                    <span id="fromLabel" class="text-xs font-bold text-blue-400 uppercase tracking-widest">JPG</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500 group-hover:rotate-180 transition-transform duration-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                    </svg>
+                    <span id="toLabel" class="text-xs font-bold text-gray-400 uppercase tracking-widest">PNG</span>
+                </button>
+            </div>
+
+            <!-- Drag & Drop -->
+            <div id="dropZone" class="drop-zone rounded-2xl p-10 mb-8 cursor-pointer group relative overflow-hidden">
+                <input type="file" id="fileInput" class="hidden">
+                
+                <div id="previewContainer" class="hidden flex flex-col items-center">
+                    <img id="imagePreview" class="max-h-44 rounded-lg mb-4 shadow-2xl border border-white/10">
+                    <p id="fileName" class="text-xs text-blue-400 font-mono truncate max-w-[200px]"></p>
+                </div>
+
+                <div id="promptContainer" class="flex flex-col items-center py-4">
+                    <div class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:bg-blue-500/10 group-hover:scale-110 transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                    </div>
+                    <p class="text-sm font-semibold text-gray-200">Drop your file here</p>
+                    <p id="formatHint" class="text-xs text-gray-500 mt-2 italic">Supports JPG, JPEG</p>
+                </div>
+            </div>
+
+            <!-- Options Panel -->
+            <div id="optionsPanel" class="hidden text-left bg-white/[0.02] rounded-2xl p-6 mb-8 border border-white/5 shadow-inner">
+                <div id="qualityOption" class="mb-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <label class="text-[10px] uppercase tracking-[0.2em] font-bold text-gray-500">Output Quality</label>
+                        <span id="qualityVal" class="text-xs font-mono text-blue-400 bg-blue-400/10 px-2 py-1 rounded">92%</span>
+                    </div>
+                    <input type="range" id="qualitySlider" min="10" max="100" value="92" class="w-full cursor-pointer">
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <div>
+                        <label class="text-[10px] uppercase tracking-[0.2em] font-bold text-gray-500 block mb-1">Web Optimization</label>
+                        <p class="text-[11px] text-gray-600">Auto-resize large files to 1920px</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="resizeToggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-500 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 peer-checked:after:bg-white"></div>
+                    </label>
+                </div>
+            </div>
+
+            <button id="convertBtn" disabled class="btn-nexus w-full py-4 rounded-2xl font-bold text-white mb-8 text-sm uppercase tracking-widest transition-all">
+                Convert to PNG
+            </button>
+
+            <!-- Trust Bar -->
+            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/5">
+                <div class="text-center">
+                    <p class="text-[9px] uppercase tracking-widest text-gray-600 mb-1">Privacy</p>
+                    <p class="text-[10px] text-gray-400 font-medium">Local Only</p>
+                </div>
+                <div class="text-center border-x border-white/5 px-2">
+                    <p class="text-[9px] uppercase tracking-widest text-gray-600 mb-1">Security</p>
+                    <p class="text-[10px] text-gray-400 font-medium">No Uploads</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-[9px] uppercase tracking-widest text-gray-600 mb-1">Speed</p>
+                    <p class="text-[10px] text-gray-400 font-medium">Instant GPU</p>
+                </div>
+            </div>
+        </div>
+        
+        <p class="text-center text-[10px] text-gray-700 mt-6 tracking-widest uppercase">
+            Designed for the Nexus OS Ecosystem
+        </p>
+    </div>
+
+    <canvas id="canvas" class="hidden"></canvas>
+
+    <script>
+        const modeToggle = document.getElementById('modeToggle');
+        const fromLabel = document.getElementById('fromLabel');
+        const toLabel = document.getElementById('toLabel');
+        const formatHint = document.getElementById('formatHint');
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const promptContainer = document.getElementById('promptContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const fileNameLabel = document.getElementById('fileName');
+        const convertBtn = document.getElementById('convertBtn');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        const optionsPanel = document.getElementById('optionsPanel');
+        const qualityOption = document.getElementById('qualityOption');
+        const qualitySlider = document.getElementById('qualitySlider');
+        const qualityVal = document.getElementById('qualityVal');
+        const resizeToggle = document.getElementById('resizeToggle');
+
+        let currentFile = null;
+        let isJpgToPng = true;
+
+        function trackEvent(eventName, params) {
+            if (typeof gtag === 'function') {
+                gtag('event', eventName, params);
+            }
+        }
+
+        modeToggle.addEventListener('click', () => {
+            isJpgToPng = !isJpgToPng;
+            fromLabel.textContent = isJpgToPng ? 'JPG' : 'PNG';
+            toLabel.textContent = isJpgToPng ? 'PNG' : 'JPG';
+            formatHint.textContent = isJpgToPng ? 'Supports JPG, JPEG' : 'Supports PNG';
+            convertBtn.textContent = isJpgToPng ? 'Convert to PNG' : 'Convert to JPG';
+            qualityOption.style.display = isJpgToPng ? 'none' : 'block';
+            
+            trackEvent('toggle_mode', { mode: isJpgToPng ? 'jpg_to_png' : 'png_to_jpg' });
+            resetUI();
+        });
+
+        qualitySlider.addEventListener('input', (e) => {
+            qualityVal.textContent = `${e.target.value}%`;
+        });
+
+        function resetUI() {
+            currentFile = null;
+            fileInput.value = '';
+            promptContainer.classList.remove('hidden');
+            previewContainer.classList.add('hidden');
+            optionsPanel.classList.add('hidden');
+            convertBtn.disabled = true;
+        }
+
+        dropZone.addEventListener('click', () => {
+            fileInput.accept = isJpgToPng ? 'image/jpeg,image/jpg' : 'image/png';
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', handleFiles);
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragging');
+        });
+
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragging');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFiles({ target: { files } });
+        });
+
+        function handleFiles(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const isValid = isJpgToPng ? file.type.match('image/jp.*') : file.type.match('image/png');
+            if (!isValid) return;
+
+            currentFile = file;
+            fileNameLabel.textContent = file.name;
+            
+            trackEvent('file_selected', { file_type: file.type, file_size: file.size });
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                imagePreview.src = event.target.result;
+                promptContainer.classList.add('hidden');
+                previewContainer.classList.remove('hidden');
+                optionsPanel.classList.remove('hidden');
+                convertBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        convertBtn.addEventListener('click', () => {
+            if (!currentFile) return;
+            convertBtn.disabled = true;
+            convertBtn.textContent = 'Processing...';
+
+            const img = new Image();
+            img.onload = () => {
+                let width = img.width;
+                let height = img.height;
+
+                if (resizeToggle.checked && (width > 1920 || height > 1920)) {
+                    const ratio = Math.min(1920 / width, 1920 / height);
+                    width *= ratio;
+                    height *= ratio;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                
+                if (!isJpgToPng) {
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+                
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                const targetType = isJpgToPng ? 'image/png' : 'image/jpeg';
+                const extension = isJpgToPng ? '.png' : '.jpg';
+                const quality = isJpgToPng ? 1.0 : (parseInt(qualitySlider.value) / 100);
+                
+                const outputUrl = canvas.toDataURL(targetType, quality);
+                
+                const downloadLink = document.createElement('a');
+                const name = currentFile.name.split('.')[0] + '_nexus' + extension;
+                downloadLink.download = name;
+                downloadLink.href = outputUrl;
+                downloadLink.click();
+
+                trackEvent('conversion_success', { 
+                    type: isJpgToPng ? 'to_png' : 'to_jpg',
+                    quality: quality,
+                    resized: resizeToggle.checked
+                });
+
+                convertBtn.textContent = 'Success!';
+                convertBtn.disabled = false;
+                setTimeout(() => {
+                    convertBtn.textContent = isJpgToPng ? 'Convert to PNG' : 'Convert to JPG';
+                }, 2000);
+            };
+            img.src = imagePreview.src;
+        });
+    </script>
+</body>
+</html>
